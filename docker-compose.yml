@@ -21,5 +21,50 @@ services:
     ports:
       - "8001:8000"
 
+  catalog-db:
+    image: postgres:16
+    container_name: catalog-db
+    environment:
+      POSTGRES_DB: catalog_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - catalog_db_data:/var/lib/postgresql/data
+
+  catalog-service:
+    build: ./catalog-service
+    container_name: catalog-service
+    depends_on:
+      - catalog-db
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@catalog-db:5432/catalog_db
+    ports:
+      - "8002:8000"
+  order-db:
+    image: postgres:16
+    container_name: order-db
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - order_db_data:/var/lib/postgresql/data
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    depends_on:
+      - order-db
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@order-db:5432/order_db
+      CATALOG_URL: http://catalog-service:8000
+    ports:
+      - "8003:8000"
 volumes:
   user_db_data:
+  catalog_db_data:
+  order_db_data:
