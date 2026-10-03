@@ -17,7 +17,7 @@ services:
     depends_on:
       - user-db
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@user-db:5432/user_db
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@user-db:5432/user_db
     ports:
       - "8001:8000"
 
@@ -38,10 +38,13 @@ services:
     container_name: catalog-service
     depends_on:
       - catalog-db
+      - redis
     environment:
       DATABASE_URL: postgresql+psycopg2://postgres:postgres@catalog-db:5432/catalog_db
+      REDIS_URL: redis://redis:6379/0
     ports:
       - "8002:8000"
+
   order-db:
     image: postgres:16
     container_name: order-db
@@ -64,6 +67,13 @@ services:
       CATALOG_URL: http://catalog-service:8000
     ports:
       - "8003:8000"
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+
 volumes:
   user_db_data:
   catalog_db_data:

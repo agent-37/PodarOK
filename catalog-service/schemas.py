@@ -24,3 +24,8 @@ class GiftOut(BaseModel):
     photos: list[PhotoOut] = []
 
     model_config = ConfigDict(from_attributes=True)
+
+class GiftUpdate(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    price: float | None = None
