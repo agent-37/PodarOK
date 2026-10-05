@@ -1,4 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import or_
 
@@ -7,7 +9,23 @@ from models import Gift, Category, GiftRecommendation, gift_category
 from schemas import GiftOut, CategoryOut
 from cache import cache_get, cache_set, cache_delete
 
+
 app = FastAPI(title="Catalog Service", version="1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",   # React (Create React App)
+        "http://localhost:5173",   # Vite
+        "http://localhost:5174",   # если порт занят
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],           # GET, POST, PUT, DELETE
+    allow_headers=["*"],           # Content-Type, X-User-Id и т.д.
+)
+
+
 
 # TTL-константы, чтобы не разбрасывать магические числа
 TTL_GIFT = 600         # 10 минут — карточка подарка

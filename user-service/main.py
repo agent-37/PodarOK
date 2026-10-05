@@ -1,5 +1,7 @@
 from datetime import date
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
 from sqlalchemy import Column, BigInteger, String, Boolean, Date
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
@@ -50,6 +52,21 @@ def calculate_age(born: date | None) -> int | None:
 
 # --- Приложение ---
 app = FastAPI(title="User Service", version="1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",   # React (Create React App)
+        "http://localhost:5173",   # Vite
+        "http://localhost:5174",   # если порт занят
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],           # GET, POST, PUT, DELETE
+    allow_headers=["*"],           # Content-Type, X-User-Id и т.д.
+)
+
+
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 

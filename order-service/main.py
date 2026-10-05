@@ -1,6 +1,7 @@
 import os
 from datetime import date, datetime
 from decimal import Decimal
+from fastapi.middleware.cors import CORSMiddleware
 
 import httpx
 from fastapi import FastAPI, Depends, Header, HTTPException
@@ -24,6 +25,21 @@ from schemas import (
 CATALOG_URL = os.getenv("CATALOG_URL", "http://localhost:8002")
 
 app = FastAPI(title="Order Service", version="1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",   # React (Create React App)
+        "http://localhost:5173",   # Vite
+        "http://localhost:5174",   # если порт занят
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],           # GET, POST, PUT, DELETE
+    allow_headers=["*"],           # Content-Type, X-User-Id и т.д.
+)
+
 
 
 # --- Аутентификация (временная, через заголовок) ---
