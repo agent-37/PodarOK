@@ -37,6 +37,13 @@ class LoginResponse(BaseModel):
     gender: bool | None = None       # ← добавлено
     age: int | None = None            # ← добавлено
 
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str
+    first_name: str | None = None
+    last_name: str | None = None
+    gender: bool | None = None
+    date_of_birth: date | None = None
 
 # --- Хелпер для возраста ---
 def calculate_age(born: date | None) -> int | None:
@@ -91,4 +98,40 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
         last_name=user.last_name,
         gender=user.gender,
         age=calculate_age(user.date_of_birth),
+    )
+
+
+@app.post("/registration", response_model=LoginResponse)
+def register(data: RegisterRequest, db: Session = Depends(get_db)):
+    # 1. Проверяем, есть ли уже такой пользователь
+    existing_user = db.query(User).filter(User.email == data.email).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Пользователь с таким email уже существует")
+
+    # 2. Хешируем пароль
+    hashed_password = pwd_context.hash(data.password)
+
+    # 3. Создаем нового пользователя
+    new_user = User(
+        email=data.email,
+        password=hashed_password,
+        first_name=data.first_name,
+        last_name=data.last_name,
+        gender=data.gender,
+        date_of_birth=data.date_of_birth
+    )
+
+    # 4. Сохраняем в БД
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    # 5. Возвращаем ответ (сразу логиним пользователя после регистрации)
+    return LoginResponse(
+        id=new_user.id,
+        email=new_user.email,
+        first_name=new_user.first_name,
+        last_name=new_user.last_name,
+        gender=new_user.gender,
+        age=calculate_age(new_user.date_of_birth),
     )

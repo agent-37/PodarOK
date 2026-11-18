@@ -115,6 +115,30 @@ def gifts_by_categories(
     return result
 
 
+@app.get("/gifts", response_model=list[GiftOut])
+def list_gifts(
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db)
+):
+    cache_key = f"gifts:all:{skip}:{limit}"
+
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return cached
+
+    gifts = (
+        db.query(Gift)
+        .options(selectinload(Gift.categories), selectinload(Gift.photos))
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+    result = [GiftOut.model_validate(g).model_dump(mode="json") for g in gifts]
+
+    cache_set(cache_key, result, ttl=TTL_GIFTS_LIST)
+    return result
+
 # ==================== GIFTS: динамический путь — ПОСЛЕ конкретных ====================
 
 @app.get("/gifts/{gift_id}", response_model=GiftOut)
