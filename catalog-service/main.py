@@ -117,8 +117,8 @@ def gifts_by_categories(
 
 @app.get("/gifts", response_model=list[GiftOut])
 def list_gifts(
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(0, ge=0, description="Смещение (не может быть отрицательным)"),
+    limit: int = Query(100, gt=0, le=100, description="Лимит (от 1 до 100)"),
     db: Session = Depends(get_db)
 ):
     cache_key = f"gifts:all:{skip}:{limit}"
@@ -185,11 +185,11 @@ def update_gift(
     if data.price is not None:
         gift.price = data.price
 
-        # ИСПРАВЛЕНИЕ: сохраняем изменения в БД навсегда
+    # ИСПРАВЛЕНИЕ: сохраняем изменения в БД навсегда
     db.commit()
 
     # Обновляем объект из БД (чтобы получить актуальные данные, если БД что-то поменяла, например updated_at)
-    db.refresh(gift)
+    db.refresh( gift)
 
     # === ИНВАЛИДАЦИЯ КЕША ===
     # 1. Конкретный подарок

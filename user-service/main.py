@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Column, BigInteger, String, Boolean, Date
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from database import Base, engine, get_db
 
@@ -39,11 +39,20 @@ class LoginResponse(BaseModel):
 
 class RegisterRequest(BaseModel):
     email: EmailStr
-    password: str
+    # Задаем минимальную длину пароля (например, 6 символов)
+    password: str = Field(..., min_length=6, description="Пароль должен быть не менее 6 символов")
     first_name: str | None = None
     last_name: str | None = None
     gender: bool | None = None
     date_of_birth: date | None = None
+
+    # Валидатор для проверки даты рождения
+    @field_validator("date_of_birth")
+    @classmethod
+    def check_date_of_birth(cls, v: date | None) -> date | None:
+        if v is not None and v > date.today():
+            raise ValueError("Дата рождения не может быть в будущем")
+        return v
 
 # --- Хелпер для возраста ---
 def calculate_age(born: date | None) -> int | None:
