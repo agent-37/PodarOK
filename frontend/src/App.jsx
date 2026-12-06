@@ -898,7 +898,6 @@ export default function App() {
           <div>
             <strong>PodarOk</strong> — сервис персонального подбора и заказа подарков
           </div>
-          <div className="muted-text">Микросервисы: User · Catalog · Order · Redis</div>
         </div>
       </footer>
     </div>
