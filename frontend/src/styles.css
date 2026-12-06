@@ -909,12 +909,18 @@ h1, h2, h3, .brand__name {
   display: grid;
   place-items: center;
   padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .modal-card {
   position: relative;
   width: 100%;
   max-width: 440px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--bg-surface);
   border: 1px solid var(--purple);
   border-radius: var(--radius-lg);
@@ -969,21 +975,28 @@ h1, h2, h3, .brand__name {
 
 .gift-modal-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
   gap: 24px;
 }
 
 .gift-modal-img {
   border-radius: var(--radius-md);
   overflow: hidden;
-  min-height: 260px;
+  height: clamp(220px, 45vh, 400px);
   background: var(--bg-card);
 }
 
 .gift-modal-img img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+.gift-modal-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .gift-modal-price {
@@ -995,6 +1008,7 @@ h1, h2, h3, .brand__name {
 
 .gift-modal-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
