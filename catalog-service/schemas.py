@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict
-
+from pydantic import BaseModel, Field
 
 class CategoryOut(BaseModel):
     id: int
@@ -28,4 +28,4 @@ class GiftOut(BaseModel):
 class GiftUpdate(BaseModel):
     name: str | None = None
     description: str | None = None
-    price: float | None = None
+    price: float | None = Field(None, ge=0, description="Цена не может быть отрицательной")

@@ -115,6 +115,30 @@ def gifts_by_categories(
     return result
 
 
+@app.get("/gifts", response_model=list[GiftOut])
+def list_gifts(
+    skip: int = Query(0, ge=0, description="Смещение (не может быть отрицательным)"),
+    limit: int = Query(100, gt=0, le=100, description="Лимит (от 1 до 100)"),
+    db: Session = Depends(get_db)
+):
+    cache_key = f"gifts:all:{skip}:{limit}"
+
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return cached
+
+    gifts = (
+        db.query(Gift)
+        .options(selectinload(Gift.categories), selectinload(Gift.photos))
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+    result = [GiftOut.model_validate(g).model_dump(mode="json") for g in gifts]
+
+    cache_set(cache_key, result, ttl=TTL_GIFTS_LIST)
+    return result
+
 # ==================== GIFTS: динамический путь — ПОСЛЕ конкретных ====================
 
 @app.get("/gifts/{gift_id}", response_model=GiftOut)
@@ -161,7 +185,11 @@ def update_gift(
     if data.price is not None:
         gift.price = data.price
 
-    db.flush()
+    # ИСПРАВЛЕНИЕ: сохраняем изменения в БД навсегда
+    db.commit()
+
+    # Обновляем объект из БД (чтобы получить актуальные данные, если БД что-то поменяла, например updated_at)
+    db.refresh( gift)
 
     # === ИНВАЛИДАЦИЯ КЕША ===
     # 1. Конкретный подарок
