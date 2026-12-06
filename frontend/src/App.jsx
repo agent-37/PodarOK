@@ -110,16 +110,12 @@ export default function App() {
     setLoadingCatalog(true);
     setCatalogError('');
     try {
-      const cats = await catalogApi.getCategories();
+      const [cats, allGifts] = await Promise.all([
+        catalogApi.getCategories(),
+        catalogApi.getAllGifts(),
+      ]);
       setCategories(cats || []);
-      if (cats && cats.length > 0) {
-        const allGifts = await catalogApi.getGiftsByCategories(cats.map((c) => c.id));
-        // Убираем дубликаты, если товар в нескольких категориях
-        const unique = Array.from(new Map(allGifts.map((g) => [g.id, g])).values());
-        setGifts(unique);
-      } else {
-        setGifts([]);
-      }
+      setGifts(allGifts || []);
     } catch (err) {
       setCatalogError(err.message);
     } finally {
@@ -1272,12 +1268,26 @@ function AuthModal({ mode, onSwitchMode, onClose, onSuccess, showToast }) {
   const [dateOfBirth, setDateOfBirth] = useState('1996-05-15');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const today = new Date();
+  const todayDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0'),
+  ].join('-');
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    if (!email.includes('@') || password.length < 4) {
-      setError('Введите корректный email и пароль (минимум 4 символа)');
+    if (!email.trim().includes('@') || !password) {
+      setError('Введите корректный email и пароль');
+      return;
+    }
+    if (mode === 'register' && password.length < 6) {
+      setError('Пароль должен быть не менее 6 символов');
+      return;
+    }
+    if (mode === 'register' && dateOfBirth && dateOfBirth > todayDate) {
+      setError('Дата рождения не может быть в будущем');
       return;
     }
 
@@ -1350,10 +1360,11 @@ function AuthModal({ mode, onSwitchMode, onClose, onSuccess, showToast }) {
           <input
             type="password"
             required
+            minLength={mode === 'register' ? 6 : undefined}
             className="input-field"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
+            placeholder={mode === 'register' ? 'Минимум 6 символов' : '••••••••'}
           />
 
           {mode === 'register' && (
@@ -1395,6 +1406,7 @@ function AuthModal({ mode, onSwitchMode, onClose, onSuccess, showToast }) {
                   <label className="filter-label">Дата рождения</label>
                   <input
                     type="date"
+                    max={todayDate}
                     className="input-field"
                     value={dateOfBirth}
                     onChange={(e) => setDateOfBirth(e.target.value)}

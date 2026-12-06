@@ -40,6 +40,15 @@ export const userApi = {
 // --- Ф-03, Ф-04, Ф-05: Catalog Service ---
 export const catalogApi = {
   getCategories: () => request(`${CATALOG_API}/categories`),
+  getAllGifts: async () => {
+    const gifts = [];
+    const limit = 100;
+    for (let skip = 0; ; skip += limit) {
+      const page = await request(`${CATALOG_API}/gifts?skip=${skip}&limit=${limit}`);
+      gifts.push(...page);
+      if (page.length < limit) return gifts;
+    }
+  },
   getGiftById: (giftId) => request(`${CATALOG_API}/gifts/${giftId}`),
   getGiftsByProfile: (gender, age) =>
     request(`${CATALOG_API}/gifts/by-profile?gender=${gender}&age=${age}`),
