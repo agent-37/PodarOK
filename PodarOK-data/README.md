@@ -6,6 +6,7 @@ SQL-файлы для создания и заполнения баз данны
 | --- | --- | --- |
 | `user_db.sql` | `user_db` | 67 пользователей |
 | `catalog_db.sql` | `catalog_db` | 46 подарков, 15 категорий, 5 рекомендаций, 289 ссылок на фото, связи подарков с категориями |
+| `update_photo_paths.sql` | `catalog_db` | Обновление путей фотографий в заполненной базе |
 | `order_db.sql` | `order_db` | 20 заказов и 22 позиции; таблицы корзины, избранного и уведомлений |
 
 При начальном заполнении корзина, избранное и уведомления пустые.
@@ -60,6 +61,28 @@ docker compose ps -a
 Данные сохраняются в Docker-томах. После перезапуска повторный импорт не требуется.
 Для последующих запусков проекта достаточно `docker compose up -d`.
 
+## Фотографии
+
+Файлы фотографий находятся во `frontend/public/img/photos/gift-001` …
+`gift-015`. Папки и имена файлов должны совпадать с адресами в `gift_photo`.
+Пример: `/img/photos/gift-001/1.1.png`.
+
+При первом заполнении обновлённый `catalog_db.sql` сразу создаёт нужные адреса.
+Если база уже заполнена, выполнить только обновление путей:
+
+```powershell
+docker compose cp PodarOK-data/update_photo_paths.sql catalog-db:/tmp/update_photo_paths.sql
+docker compose exec -T catalog-db psql -U postgres -d catalog_db -v ON_ERROR_STOP=1 -f /tmp/update_photo_paths.sql
+```
+
+После обновления очистить кеш подарков при запущенном `catalog-service`:
+
+```powershell
+docker compose exec -T catalog-service python -c "from cache import r; keys = list(r.scan_iter(match='gift:*')) + list(r.scan_iter(match='gifts:*')); print(r.delete(*keys) if keys else 0)"
+```
+
+Повторно загружать `catalog_db.sql` в заполненную базу не требуется.
+
 ## API
 
 | Сервис | Swagger |
@@ -70,5 +93,3 @@ docker compose ps -a
 
 Запросы к корзине, избранному, уведомлениям и заказам требуют заголовок
 `X-User-Id` с идентификатором пользователя.
-
-
