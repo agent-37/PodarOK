@@ -15,11 +15,25 @@ async function request(url, options = {}) {
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const detail = Array.isArray(data?.detail)
-      ? data.detail.map((e) => e.msg).join(', ')
-      : data?.detail || `Ошибка сервера (${res.status})`;
-    throw new Error(detail);
+  let message = 'Произошла ошибка. Попробуйте ещё раз';
+
+  if (Array.isArray(data?.detail)) {
+    const error = data.detail[0];
+    const field = error?.loc?.at(-1);
+
+    if (field === 'email' || field === 'recipient_email') {
+      message = 'Некорректный адрес электронной почты';
+    } else if (field === 'recipient_phone_number') {
+      message = 'Некорректный номер телефона';
+    } else if (error?.msg?.startsWith('Value error, ')) {
+      message = error.msg.replace('Value error, ', '');
+    }
+  } else if (typeof data?.detail === 'string') {
+    message = data.detail;
   }
+
+  throw new Error(message);
+}
   return data;
 }
 
