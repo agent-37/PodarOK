@@ -196,6 +196,8 @@ def add_favorite(
     if existing:
         return {"detail": "Уже в избранном"}
 
+    fetch_gift(data.gift_id)
+
     db.add(Favorite(user_id=user_id, gift_id=data.gift_id))
     return {"detail": "Добавлено в избранное"}
 
