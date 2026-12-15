@@ -968,6 +968,10 @@ function RecommendationsView({
   const [gender, setGender] = useState(user?.gender ?? false);
   const [age, setAge] = useState(user?.age ?? 30);
 
+  function isValidAge(value) {
+    return Number.isInteger(value) && value >= 0 && value <= 120;
+}
+
   return (
     <section className="page-section reveal is-visible">
       <div className="section-head">
@@ -983,7 +987,9 @@ function RecommendationsView({
             onChange={(e) => {
               const g = e.target.value === 'true';
               setGender(g);
-              onRefresh(g, age);
+              if (isValidAge(age)){
+                onRefresh(g, age)
+              }
             }}
             className="input-field"
           >
@@ -996,25 +1002,37 @@ function RecommendationsView({
             max="120"
             value={age}
             onChange={(e) => {
-              const a = Number(e.target.value);
+              const a = e.target.value === '' ? '' : Number(e.target.value);
               setAge(a);
-              onRefresh(gender, a);
+
+              if (isValidAge(a)) {
+                onRefresh(gender, a);
+              }
+              
             }}
             className="input-field input-field--narrow"
           />
-          <button className="btn btn--purple" onClick={() => onRefresh(gender, age)}>
+          <button className="btn btn--purple" disabled={!isValidAge(age)} onClick={() => onRefresh(gender, age)}>
             Обновить
           </button>
         </div>
       </div>
 
-      {recommendations.length === 0 ? (
+      {!isValidAge(age) ? (
         <div className="state-box">
           <Sparkles size={36} />
+          <h3>Некорректный возраст</h3>
+          <p>Введите целое число от 0 до 120 лет</p>
+        </div>
+      ) : recommendations.length === 0 ? (
+        <div className='state-box'>
+          <Sparkles size={36} />
           <h3>Рекомендации пока не сформированы</h3>
-          <p>Для выбранных параметров (пол/возраст) в базе ещё нет привязанных подарков.</p>
+          <p>Для выбранных параметров пока нет подходящих подарков</p>
         </div>
       ) : (
+        
+
         <div className="gifts-grid">
           {recommendations.map((gift) => (
             <GiftCard
