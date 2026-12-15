@@ -58,6 +58,7 @@ export default function App() {
   // Каталог и фильтры (Ф-03, Ф-04, Ф-05)
   const [categories, setCategories] = useState([]);
   const [gifts, setGifts] = useState([]);
+  const [catalogTitle, setCatalogTitle] = useState('Каталог подарков');
   const [recommendations, setRecommendations] = useState([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [catalogError, setCatalogError] = useState('');
@@ -116,6 +117,7 @@ export default function App() {
       ]);
       setCategories(cats || []);
       setGifts(allGifts || []);
+      setCatalogTitle('Каталог подарков');
     } catch (err) {
       setCatalogError(err.message);
     } finally {
@@ -158,6 +160,9 @@ export default function App() {
       if (filterMode === 'profile') {
         const res = await catalogApi.getGiftsByProfile(filterGender, Number(filterAge));
         setGifts(res || []);
+        setCatalogTitle(
+          `Подборка: ${filterGender ? 'Мужчине' : 'Женщине'}, ${filterAge} лет`
+);
       } else if (filterMode === 'categories') {
         if (selectedCategories.length === 0) {
           showToast('Выберите хотя бы одну категорию', 'error');
@@ -167,6 +172,7 @@ export default function App() {
         const res = await catalogApi.getGiftsByCategories(selectedCategories);
         const unique = Array.from(new Map(res.map((g) => [g.id, g])).values());
         setGifts(unique);
+        setCatalogTitle('Подарки по категориям');
       } else {
         await loadInitialCatalog();
       }
@@ -607,11 +613,7 @@ export default function App() {
                 <div className="section-head">
                   <div>
                     <h2>
-                      {filterMode === 'profile'
-                        ? `Подборка: ${filterGender ? 'Мужчине' : 'Женщине'}, ${filterAge} лет`
-                        : filterMode === 'categories'
-                        ? 'Подарки по категориям'
-                        : 'Каталог подарков'}
+                      {catalogTitle}
                     </h2>
                     <p className="muted-text">Найдено позиций: {gifts.length}</p>
                   </div>
