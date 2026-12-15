@@ -1,5 +1,5 @@
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -283,14 +283,22 @@ def create_order(
     user_id: int = Depends(get_user_id),
     db: Session = Depends(get_db),
 ):
+    # Проверка даты и времени доставки
+    now = datetime.now(timezone(timedelta(hours=3)))
 
-    # --- проверка даты доставки ---
-    if data.delivery_date < date.today():
+    if data.delivery_date < now.date():
         raise HTTPException(
             status_code=422,
             detail="Дата доставки не может быть в прошлом",
         )
-    # -------------------------------
+    if (
+            data.delivery_date == now.date()
+            and data.from_delivery_time <= now.time()
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Время начала доставки должно быть позже текущего времени",
+        )
 
     cart_items = db.query(Cart).filter(Cart.user_id == user_id).all()
     if not cart_items:

@@ -1,5 +1,6 @@
+import re
 from datetime import date, datetime, time
-from pydantic import BaseModel, ConfigDict, Field, EmailStr, model_validator
+from pydantic import BaseModel, ConfigDict, Field, EmailStr, model_validator, field_validator
 
 
 # --- Корзина ---
@@ -50,6 +51,16 @@ class OrderCreate(BaseModel):
     recipient_email: EmailStr
     recipient_phone_number: str
     information: str | None = None
+
+    @field_validator("recipient_phone_number")
+    @classmethod
+    def validate_phone(cls, value):
+        phone = re.sub(r"[\s()\-]", "", value)
+
+        if not re.fullmatch(r"\+?[0-9]{10,15}", phone):
+            raise ValueError("Некорректный номер телефона")
+
+        return phone
 
     @model_validator(mode="after")
     def check_delivery_time(self):
