@@ -55,6 +55,11 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('catalog'); // catalog | recommendations | favorites | cart | orders
   const catalogSectionRef = useRef(null);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeTab]);
+  
+
   // Каталог и фильтры (Ф-03, Ф-04, Ф-05)
   const [categories, setCategories] = useState([]);
   const [gifts, setGifts] = useState([]);
@@ -281,11 +286,20 @@ export default function App() {
   );
 
   const scrollToCatalog = () => {
-    setActiveTab('catalog');
-    setTimeout(() => {
-      catalogSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, 50);
-  };
+  setActiveTab('catalog');
+
+  setTimeout(() => {
+    const catalog = catalogSectionRef.current;
+    const menu = document.querySelector('.navbar');
+
+    if (!catalog || !menu) return;
+
+    window.scrollBy({
+      top: catalog.getBoundingClientRect().top - menu.offsetHeight - 23,
+      behavior: 'smooth',
+    });
+  }, 50);
+};
 
   return (
     <div className="app-shell">
@@ -469,8 +483,8 @@ export default function App() {
       )}
 
       {/* ОСНОВНАЯ ОБЛАСТЬ */}
-      <main className="main-content" ref={catalogSectionRef}>
-        <div className="container">
+      <main className="main-content">
+        <div className="container" ref={catalogSectionRef}>
           {/* ЭКРАН 1: КАТАЛОГ + ПАНЕЛЬ ФИЛЬТРОВ СЛЕВА (Ф-03, Ф-04) */}
           {activeTab === 'catalog' && (
             <div className="catalog-layout reveal">
