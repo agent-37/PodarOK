@@ -1,5 +1,5 @@
 from datetime import date, datetime, time
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, EmailStr
 
 
 # --- Корзина ---
@@ -47,7 +47,7 @@ class OrderCreate(BaseModel):
     to_delivery_time: time
     pay_method: str
     recipient_name: str
-    recipient_email: str
+    recipient_email: EmailStr
     recipient_phone_number: str
     information: str | None = None
 
