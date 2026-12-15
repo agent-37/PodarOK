@@ -1,5 +1,5 @@
 from datetime import date, datetime, time
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, EmailStr, model_validator
 
 
 # --- Корзина ---
@@ -47,9 +47,17 @@ class OrderCreate(BaseModel):
     to_delivery_time: time
     pay_method: str
     recipient_name: str
-    recipient_email: str
+    recipient_email: EmailStr
     recipient_phone_number: str
     information: str | None = None
+
+    @model_validator(mode="after")
+    def check_delivery_time(self):
+        if self.from_delivery_time >= self.to_delivery_time:
+            raise ValueError(
+                "Время окончания доставки должно быть позже времени начала"
+            )
+        return self
 
 
 class OrderOut(BaseModel):

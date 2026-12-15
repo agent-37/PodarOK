@@ -196,6 +196,8 @@ def add_favorite(
     if existing:
         return {"detail": "Уже в избранном"}
 
+    fetch_gift(data.gift_id)
+
     db.add(Favorite(user_id=user_id, gift_id=data.gift_id))
     return {"detail": "Добавлено в избранное"}
 
@@ -281,6 +283,15 @@ def create_order(
     user_id: int = Depends(get_user_id),
     db: Session = Depends(get_db),
 ):
+
+    # --- проверка даты доставки ---
+    if data.delivery_date < date.today():
+        raise HTTPException(
+            status_code=422,
+            detail="Дата доставки не может быть в прошлом",
+        )
+    # -------------------------------
+
     cart_items = db.query(Cart).filter(Cart.user_id == user_id).all()
     if not cart_items:
         raise HTTPException(status_code=400, detail="Корзина пуста")
