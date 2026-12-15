@@ -1,0 +1,7 @@
+-r user-service/requirements.txt
+-r catalog-service/requirements.txt
+-r order-service/requirements.txt
+
+pytest
+httpx
+fakeredis
