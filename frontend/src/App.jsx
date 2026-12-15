@@ -1263,8 +1263,8 @@ function AuthModal({ mode, onSwitchMode, onClose, onSuccess, showToast }) {
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [gender, setGender] = useState(false);
-  const [dateOfBirth, setDateOfBirth] = useState('1996-05-15');
+  const [gender, setGender] = useState(null);
+  const [dateOfBirth, setDateOfBirth] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const today = new Date();
@@ -1394,9 +1394,13 @@ function AuthModal({ mode, onSwitchMode, onClose, onSuccess, showToast }) {
                   <label className="filter-label">Пол</label>
                   <select
                     className="input-field"
-                    value={gender ? 'true' : 'false'}
-                    onChange={(e) => setGender(e.target.value === 'true')}
+                    value={gender === null ? '' : String(gender)}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setGender(value === '' ? null : value === 'true');
+                    }}
                   >
+                    <option value=''>Не указан</option>
                     <option value="false">Женский</option>
                     <option value="true">Мужской</option>
                   </select>
