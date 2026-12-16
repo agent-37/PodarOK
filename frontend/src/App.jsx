@@ -74,6 +74,7 @@ export default function App() {
   const [filterAge, setFilterAge] = useState(30); // контрольный пример: 30 лет
   const [selectedCategories, setSelectedCategories] = useState([]);
 
+
   // Личные списки (Ф-06, Ф-07, Ф-09, Ф-10)
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [favoriteGifts, setFavoriteGifts] = useState([]);
@@ -840,18 +841,10 @@ export default function App() {
               <X size={20} />
             </button>
             <div className="gift-modal-grid">
-              <div className="gift-modal-img">
-                {selectedGiftModal.photos?.[0]?.photo_url ? (
-                  <img
-                    src={selectedGiftModal.photos[0].photo_url}
-                    alt={selectedGiftModal.name}
-                  />
-                ) : (
-                  <div className="gift-placeholder">
-                    <Gift size={56} />
-                  </div>
-                )}
-              </div>
+              <GiftGallery
+                key={selectedGiftModal.id}
+                gift={selectedGiftModal}
+              />
               <div className="gift-modal-info">
                 <div className="card-tags">
                   {selectedGiftModal.categories?.map((c) => (
@@ -1458,6 +1451,61 @@ function AuthModal({ mode, onSwitchMode, onClose, onSuccess, showToast }) {
           </button>
         </form>
       </div>
+    </div>
+  );
+}
+
+// Галерея фотографий товара
+function GiftGallery({ gift }) {
+  const [index, setIndex] = useState(0);
+  const urls = (gift.photos || []).map(p => p.photo_url).filter(Boolean);
+  const photos = [...new Set(urls)];
+  const count = photos.length;
+
+  function move(step) {
+    setIndex(i => (i + step + count) % count);
+  }
+
+  return (
+    <div>
+      <div className="gift-modal-img">
+        {count > 0 ? (
+          <img src={photos[index]} alt={gift.name} />
+        ) : (
+          <div className="gift-placeholder">
+            <Gift size={56} />
+          </div>
+        )}
+      </div>
+
+      {count > 1 && (
+        <div className="photo-controls">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Предыдущее фото"
+            onClick={() => move(-1)}
+          >
+            <ChevronRight
+              size={20}
+              style={{ transform: 'rotate(180deg)' }}
+            />
+          </button>
+
+          <span aria-live="polite">
+            {index + 1} / {count}
+          </span>
+
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Следующее фото"
+            onClick={() => move(1)}
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

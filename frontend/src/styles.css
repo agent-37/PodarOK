@@ -1094,3 +1094,17 @@ html:has(.modal-backdrop) {
     grid-template-columns: 1fr;
   }
 }
+
+/* Переключение фотографий товара */
+.photo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.photo-controls .icon-btn:hover {
+  color: var(--lime);
+  border-color: var(--lime);
+}
