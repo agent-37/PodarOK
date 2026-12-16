@@ -79,6 +79,7 @@ export default function App() {
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [favoriteGifts, setFavoriteGifts] = useState([]);
   const [cart, setCart] = useState([]);
+  const [clearing, setClearing] = useState(false);
   const [orders, setOrders] = useState([]);
   const [expandedOrder, setExpandedOrder] = useState(null);
   const [notifications, setNotifications] = useState([]);
@@ -248,6 +249,33 @@ export default function App() {
       showToast(err.message, 'error');
     }
   }
+
+  async function handleClearCart() {
+  if (clearing || !cart.length) return;
+
+  if (!window.confirm('Удалить все товары из корзины?')) return;
+
+  setClearing(true);
+  const removed = new Set();
+
+  for (const item of cart) {
+    try {
+      await orderApi.deleteCartItem(user.id, item.id);
+      removed.add(item.id);
+    } catch {
+      continue;
+    }
+  }
+
+  setCart(current => current.filter(item => !removed.has(item.id)));
+  setClearing(false);
+
+  if (removed.size === cart.length) {
+    showToast('Корзина очищена');
+  } else {
+    showToast('Не удалось удалить все товары. Попробуйте ещё раз.', 'error');
+  }
+}
 
   async function handleDeleteCartItem(cartId) {
     try {
@@ -747,6 +775,8 @@ export default function App() {
               onLoginClick={() => setAuthModal('login')}
               onUpdateCount={handleUpdateCartCount}
               onDeleteItem={handleDeleteCartItem}
+              onClearCart={handleClearCart}
+              clearing={clearing}
               onOrderSuccess={async () => {
                 await syncUserData(user.id);
                 setActiveTab('orders');
@@ -1078,6 +1108,8 @@ function CartAndCheckoutView({
   onLoginClick,
   onUpdateCount,
   onDeleteItem,
+  onClearCart,
+  clearing,
   onOrderSuccess,
   showToast,
 }) {
@@ -1105,6 +1137,14 @@ function CartAndCheckoutView({
       </section>
     );
   }
+
+  if (clearing) {
+  return (
+    <div className="state-box" role="status">
+      Очищаем корзину…
+    </div>
+  );
+}
 
   if (cart.length === 0) {
     return (
@@ -1148,6 +1188,14 @@ function CartAndCheckoutView({
     <section className="page-section checkout-grid">
       <div className="cart-box">
         <h2>Корзина ({cart.length})</h2>
+        <button
+          type="button"
+          className="btn btn--outline btn--sm"
+          disabled={submitting}
+          onClick={onClearCart}
+        >
+  <Trash2 size={15} /> Очистить корзину
+</button>
         <div className="cart-items">
           {cart.map((item) => (
             <div key={item.id} className="cart-row">
