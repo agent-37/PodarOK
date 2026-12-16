@@ -1178,7 +1178,11 @@ function CartAndCheckoutView({
                 <button
                   type="button"
                   className="icon-danger"
-                  onClick={() => onDeleteItem(item.id)}
+                  onClick={() => {
+                    if (window.confirm(`Удалить «${item.gift_name}» из корзины?`)) {
+                    onDeleteItem(item.id);
+                    }
+                  }}
                   title="Удалить"
                 >
                   <Trash2 size={16} />
