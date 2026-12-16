@@ -1059,6 +1059,17 @@ function RecommendationsView({
   );
 }
 
+// --- Определение даты по московскому времени ---
+const deliveryCalendar = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Moscow',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function deliveryDay(daysAhead = 0) {
+  return deliveryCalendar.format(Date.now() + daysAhead * 86400000);
+}
 // --- Экран Корзины и Оформления заказа (Ф-07, Ф-08) ---
 function CartAndCheckoutView({
   user,
@@ -1073,11 +1084,8 @@ function CartAndCheckoutView({
   const [recipientName, setRecipientName] = useState(user?.first_name || '');
   const [recipientEmail, setRecipientEmail] = useState(user?.email || '');
   const [recipientPhone, setRecipientPhone] = useState('');
-  const [deliveryDate, setDeliveryDate] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 2);
-    return d.toISOString().split('T')[0];
-  });
+  const [today, setToday] = useState(() => deliveryDay());
+  const [deliveryDate, setDeliveryDate] = useState(() => deliveryDay(2));
   const [fromTime, setFromTime] = useState('12:00');
   const [toTime, setToTime] = useState('16:00');
   const [payMethod, setPayMethod] = useState('card');
@@ -1230,8 +1238,19 @@ function CartAndCheckoutView({
               type="date"
               required
               className="input-field"
+              min={today}
+              onFocus={() => setToday(deliveryDay())}
               value={deliveryDate}
-              onChange={(e) => setDeliveryDate(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+
+                if (value && value < deliveryDay()) {
+                  showToast('Дата доставки не может быть в прошлом', 'error');
+                  return;
+                }
+
+                setDeliveryDate(value);
+              }}
             />
           </div>
           <div>
@@ -1303,6 +1322,11 @@ function AuthModal({ mode, onSwitchMode, onClose, onSuccess, showToast }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (deliveryDate < deliveryDay()) {
+      setToday(deliveryDay());
+      showToast('Дата доставки не может быть в прошлом', 'error');
+      return;
+}
     setError('');
     if (!email.trim().includes('@') || !password) {
       setError('Введите корректный email и пароль');

@@ -1108,3 +1108,8 @@ html:has(.modal-backdrop) {
   color: var(--lime);
   border-color: var(--lime);
 }
+
+input[type="date"],
+input[type="time"] {
+  color-scheme: dark;
+}
