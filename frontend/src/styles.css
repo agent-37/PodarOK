@@ -927,8 +927,32 @@ h1, h2, h3, .brand__name {
   padding: 28px;
 }
 
+/* Блокировка прокрутки фоновой страницы */
+html:has(.modal-backdrop) {
+  overflow: hidden;
+}
+
 .modal-card--wide {
   max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 44px 0 0;
+}
+
+/* Кнопка закрытия */
+.modal-card--wide .modal-close {
+  top: 5px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+}
+
+/* Прокрутка содержимого карточки */
+.modal-card--wide .gift-modal-grid {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 24px 24px;
 }
 
 .modal-close {
