@@ -1160,6 +1160,11 @@ function CartAndCheckoutView({
 
   async function handleCheckout(e) {
     e.preventDefault();
+    if (deliveryDate < deliveryDay()){
+      setToday(deliveryDay());
+      showToast('Дата доставки не может быть в прошлом', 'error');
+      return;
+    }
     if (!recipientName.trim() || !recipientEmail.trim() || !recipientPhone.trim()) {
       showToast('Заполните все обязательные поля получателя', 'error');
       return;
@@ -1374,11 +1379,6 @@ function AuthModal({ mode, onSwitchMode, onClose, onSuccess, showToast }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (deliveryDate < deliveryDay()) {
-      setToday(deliveryDay());
-      showToast('Дата доставки не может быть в прошлом', 'error');
-      return;
-}
     setError('');
     if (!email.trim().includes('@') || !password) {
       setError('Введите корректный email и пароль');
