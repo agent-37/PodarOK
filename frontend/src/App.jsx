@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   Gift,
   Heart,
@@ -17,6 +17,7 @@ import {
   Package,
   X,
   ChevronRight,
+  ChevronDown,
 } from 'lucide-react';
 import { userApi, catalogApi, orderApi } from './api';
 
@@ -867,7 +868,7 @@ export default function App() {
       {selectedGiftModal && (
         <div className="modal-backdrop" onClick={() => setSelectedGiftModal(null)}>
           <div className="modal-card modal-card--wide" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setSelectedGiftModal(null)}>
+            <button className="modal-close" aria-label="Закрыть карточку" onClick={() => setSelectedGiftModal(null)}>
               <X size={20} />
             </button>
             <div className="gift-modal-grid">
@@ -876,19 +877,11 @@ export default function App() {
                 gift={selectedGiftModal}
               />
               <div className="gift-modal-info">
-                <div className="card-tags">
-                  {selectedGiftModal.categories?.map((c) => (
-                    <span key={c.id} className="tag">
-                      {c.name}
-                    </span>
-                  ))}
-                </div>
-                <h2>{selectedGiftModal.name}</h2>
-                <p className="gift-modal-desc">
-                  {selectedGiftModal.description || 'Описание подарка пока не добавлено.'}
-                </p>
-                <div className="gift-modal-price">{selectedGiftModal.price} ₽</div>
+                <GiftSummary key={selectedGiftModal.id} gift={selectedGiftModal} />
                 <div className="gift-modal-actions">
+                  <div className="gift-modal-price">
+                    {selectedGiftModal.price.toLocaleString('ru-RU')} ₽
+                  </div>
                   <button
                     className="btn btn--lime btn--lg"
                     onClick={() => {
@@ -902,6 +895,8 @@ export default function App() {
                     className={`btn btn--outline btn--lg ${
                       favoriteIds.includes(selectedGiftModal.id) ? 'is-fav' : ''
                     }`}
+                    aria-label="В избранное"
+                    aria-pressed={favoriteIds.includes(selectedGiftModal.id)}
                     onClick={() => toggleFavorite(selectedGiftModal.id)}
                   >
                     <Heart
@@ -1160,7 +1155,7 @@ function CartAndCheckoutView({
 
   async function handleCheckout(e) {
     e.preventDefault();
-    if (deliveryDate < deliveryDay()){
+    if (deliveryDate < deliveryDay()) {
       setToday(deliveryDay());
       showToast('Дата доставки не может быть в прошлом', 'error');
       return;
@@ -1531,6 +1526,96 @@ function AuthModal({ mode, onSwitchMode, onClose, onSuccess, showToast }) {
   );
 }
 
+function GiftSummary({ gift }) {
+  const description = gift.description?.trim() || 'Описание подарка пока не добавлено.';
+  const [expanded, setExpanded] = useState(false);
+  const [preview, setPreview] = useState(description);
+  const areaRef = useRef(null);
+  const measureRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (expanded) return;
+    const area = areaRef.current;
+    const measure = measureRef.current;
+    const label = measure.lastElementChild;
+    const sample = measure.firstElementChild;
+
+    // Измеряем текст тем же шрифтом и с той же кнопкой, что в карточке.
+    function fitText() {
+      const height = area.clientHeight;
+      label.hidden = true;
+      sample.textContent = description;
+      if (measure.scrollHeight <= height) {
+        setPreview(description);
+        return;
+      }
+
+      // Подбираем последнее целое слово, после которого помещается «Подробнее».
+      label.hidden = false;
+      const words = description.split(/\s+/);
+      function excerpt(count) {
+        const part = words.slice(0, count).join(' ');
+        if (!part || /[.!?…]$/.test(part)) return part;
+        return part.replace(/[,;:–—-]+$/, '').trimEnd() + '…';
+      }
+      let left = 0;
+      let right = words.length;
+      while (left < right) {
+        const mid = Math.ceil((left + right) / 2);
+        sample.textContent = excerpt(mid);
+        if (measure.scrollHeight <= height) left = mid;
+        else right = mid - 1;
+      }
+      setPreview(excerpt(left));
+    }
+
+    fitText();
+    const observer = new ResizeObserver(fitText);
+    observer.observe(area);
+    document.fonts.addEventListener('loadingdone', fitText);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', fitText);
+    };
+  }, [description, expanded]);
+
+  function toggleDescription() {
+    if (expanded) areaRef.current.closest('.gift-modal-grid').scrollTop = 0;
+    setExpanded(!expanded);
+  }
+
+  return (
+    <div className={`gift-modal-summary${expanded ? ' is-expanded' : ''}`}>
+      <div>
+        <div className="card-tags">
+          {gift.categories?.map((c) => (
+            <span key={c.id} className="tag">{c.name}</span>
+          ))}
+        </div>
+        <h2>{gift.name}</h2>
+      </div>
+      <div className="gift-modal-desc" ref={areaRef}>
+        <span id="gift-description">{expanded ? description : preview}</span>
+        {preview !== description && (
+          <button
+            type="button"
+            className="gift-modal-more"
+            aria-expanded={expanded}
+            aria-controls="gift-description"
+            onClick={toggleDescription}
+          >
+            {expanded ? 'Свернуть' : 'Подробнее'} <ChevronDown size={16} />
+          </button>
+        )}
+        <div className="gift-modal-measure" ref={measureRef} aria-hidden="true">
+          <span />
+          <span className="gift-modal-more">Подробнее <ChevronDown size={16} /></span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // Галерея фотографий товара
 function GiftGallery({ gift }) {
   const [index, setIndex] = useState(0);
@@ -1543,7 +1628,7 @@ function GiftGallery({ gift }) {
   }
 
   return (
-    <div>
+    <div className="gift-gallery">
       <div className="gift-modal-img">
         {count > 0 ? (
           <img src={photos[index]} alt={gift.name} />

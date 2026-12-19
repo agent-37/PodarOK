@@ -607,6 +607,7 @@ h1, h2, h3, .brand__name {
   margin-bottom: 16px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   flex: 1;
@@ -937,7 +938,7 @@ html:has(.modal-backdrop) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 44px 0 0;
+  padding: 40px 0 20px;
 }
 
 /* Кнопка закрытия */
@@ -952,7 +953,9 @@ html:has(.modal-backdrop) {
 .modal-card--wide .gift-modal-grid {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 24px 24px;
+  padding: 0 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #90869f transparent;
 }
 
 .modal-close {
@@ -998,16 +1001,25 @@ html:has(.modal-backdrop) {
 }
 
 .gift-modal-grid {
+  --photo-height: clamp(100px, 54dvh, min(400px, 100dvh - 170px));
+  --summary-height: var(--photo-height);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
   gap: 24px;
 }
 
+/* При прокрутке описания галерея остаётся в поле зрения. */
+.gift-gallery {
+  position: sticky;
+  top: 0;
+  min-width: 0;
+}
+
 .gift-modal-img {
   border-radius: var(--radius-md);
   overflow: hidden;
-  height: clamp(220px, 45vh, 400px);
+  height: var(--photo-height);
   background: var(--bg-card);
 }
 
@@ -1023,17 +1035,146 @@ html:has(.modal-backdrop) {
   overflow-wrap: anywhere;
 }
 
-.gift-modal-price {
-  font-family: 'Unbounded', sans-serif;
+.gift-modal-summary {
+  height: var(--summary-height);
+  min-height: min-content;
+  display: grid;
+  grid-template-rows: auto minmax(1.6em, 1fr);
+  gap: 8px;
+}
+
+.gift-modal-summary.is-expanded {
+  height: auto;
+  grid-template-rows: auto auto;
+}
+
+.gift-modal-summary h2 {
   font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+.gift-modal-desc {
+  min-height: 0;
+  color: #e5e5ec;
+}
+
+.gift-modal-measure {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.gift-modal-more {
+  display: inline-block;
+  margin-left: 0.35em;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--purple);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gift-modal-more[hidden] {
+  display: none;
+}
+
+.gift-modal-more svg {
+  vertical-align: -0.16em;
+}
+
+.gift-modal-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.gift-modal-more:hover {
+  text-decoration: underline;
+}
+
+.gift-modal-price {
+  margin-right: auto;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  white-space: nowrap;
   color: var(--lime);
-  margin: 18px 0;
 }
 
 .gift-modal-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.gift-modal-actions .btn--lime {
+  padding: 14px 20px;
+  white-space: nowrap;
+}
+
+.gift-modal-actions .btn--outline {
+  padding: 0;
+  width: 48px;
+  height: 48px;
+}
+
+.gift-modal-actions .is-fav {
+  color: var(--purple);
+}
+
+@media (max-width: 780px), (max-height: 570px) {
+  .gift-modal-summary h2 {
+    font-size: 1.14rem;
+  }
+
+  .gift-modal-desc {
+    font-size: 0.91rem;
+  }
+
+  .gift-modal-price {
+    font-size: 1.05rem;
+  }
+
+  .gift-modal-actions .btn--lime {
+    padding: 12px;
+    font-size: 0.88rem;
+  }
+
+  .gift-modal-actions .btn--outline {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 680px) {
+  .modal-card--wide .gift-modal-grid {
+    --photo-height: clamp(120px, 31dvh, 300px);
+    --summary-height: clamp(125px, calc(100dvh - var(--photo-height) - 242px), 250px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 0 14px;
+  }
+
+  .gift-gallery {
+    z-index: 1;
+    background: var(--bg-surface);
+    box-shadow: 0 8px var(--bg-surface);
+  }
+
+  .gift-modal-summary {
+    gap: 4px;
+  }
+
+  .gift-modal-summary .card-tags {
+    margin-bottom: 4px;
+  }
+
+  .gift-modal-actions {
+    gap: 5px;
+  }
 }
 
 .rec-controls {
@@ -1081,8 +1222,7 @@ html:has(.modal-backdrop) {
 
 @media (max-width: 920px) {
   .catalog-layout,
-  .checkout-grid,
-  .gift-modal-grid {
+  .checkout-grid {
     grid-template-columns: 1fr;
   }
 
